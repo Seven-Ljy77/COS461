@@ -1,0 +1,28 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+
+  # Provision the "MiniNetVirtualMachine"
+  config.vm.define :mnvm do |mnvm|
+    mnvm.vm.box = "ubuntu/focal64"
+    mnvm.vm.hostname = "mnvm"
+
+    mnvm.ssh.forward_agent = true
+    mnvm.ssh.forward_x11 = true
+
+    mnvm.vm.provider "virtualbox" do |vb|
+      vb.customize ["modifyvm", :id, "--memory", "2048"]
+      # A single vCPU avoids the guest kernel boot hang seen on Windows hosts.
+      if Gem.win_platform?
+        vb.customize ["modifyvm", :id, "--cpus", "1", "--cpuexecutioncap", "100"]
+      else
+        vb.customize ["modifyvm", :id, "--cpus", "2", "--cpuexecutioncap", "75"]
+      end
+    end
+
+    mnvm.vm.provision "shell", path: "bootstrap.sh", privileged: false
+
+  end
+
+end
