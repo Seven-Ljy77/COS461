@@ -38,7 +38,7 @@ class Firewall(object):
         # ARP 包 (ARP 包不是 IPv4)
         fm = of.ofp_flow_mod()
         fm.priority = 3
-        fm.match.dl_type = 0x0806   # ARP - dl : Data Link 数据层链路
+        fm.match.dl_type = 0x0806   # ARP - dl : Data Link 数据链路层
         fm.actions.append(of.ofp_action_output(port=of.OFPP_FLOOD)) # 执行泛洪
         self.connection.send(fm)    # 将一条防火墙转成字节 TCP 发给交换机
                                     # 在交换机上收到的就是 "加载一条防火墙规则"
