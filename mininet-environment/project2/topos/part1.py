@@ -42,11 +42,11 @@ class part3_topo(Topo):
         self.addLink(h10, s1)
         self.addLink(h20, s2)
         self.addLink(h30, s3)
-        self.addLink(s1, cores21)
-        self.addLink(s2, cores21)
-        self.addLink(s3, cores21)
+        self.addLink(s1, cores21)   # cores 端口 1
+        self.addLink(s2, cores21)   # cores 端口 2
+        self.addLink(s3, cores21)   # cores 端口 3
         self.addLink(serv1, dcs31)
-        self.addLink(cores21, dcs31)
+        self.addLink(cores21, dcs31)   # cores 端口 4
         self.addLink(hnotrust1, cores21)
 
 

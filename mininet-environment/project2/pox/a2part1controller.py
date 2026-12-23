@@ -59,26 +59,84 @@ class Part3Controller(object):
         else:
             print("UNKNOWN SWITCH")
             exit(1)
+    
+    # 通用泛洪函数，给 s1 s2 s3 dcs31 用，全部流量泛洪
+    def flood(self):
+        fm = of.ofp_flow_mod()
+        fm.actions.append(of.ofp_action_output(port=of.OFPP_FLOOD))
+        self.connection.send(fm)
 
     def s1_setup(self):
-        # put switch 1 rules here
-        pass
+        self.flood()
 
     def s2_setup(self):
-        # put switch 2 rules here
-        pass
+        self.flood()
 
     def s3_setup(self):
-        # put switch 3 rules here
-        pass
+        self.flood()
 
     def cores21_setup(self):
-        # put core switch rules here
-        pass
+        # 阻止 hostnotrust 的 ICMP 流量
+        fm = of.ofp_flow_mod()
+        fm.priority = 3
+        fm.match.dl_type = 0x0800            # IPv4
+        fm.match.nw_proto = 1                # ICMP
+        fm.match.nw_src = IPS["hnotrust"]    # 来自 hnotrust1
+        self.connection.send(fm)             # 没有动作，即丢弃
+
+        # 阻止 hostnotrust 的 IP 流量 (向 serv1 的 IP 流量)
+        fm = of.ofp_flow_mod()
+        fm.priority = 3
+        fm.match.dl_type = 0x0800
+        fm.match.nw_src = IPS["hnotrust"]
+        fm.match.nw_dst = IPS["serv1"]
+        self.connection.send(fm)
+
+        # 为 IP 流量指定端口
+        fm = of.ofp_flow_mod()
+        fm.priority = 2
+        fm.match.dl_type = 0x0800
+        fm.match.nw_dst = IPS["h10"]                      # 发往 h10
+        fm.actions.append(of.ofp_action_output(port=1))   # 从端口 1 发出
+        self.connection.send(fm)
+
+        fm = of.ofp_flow_mod()
+        fm.priority = 2
+        fm.match.dl_type = 0x0800
+        fm.match.nw_dst = IPS["h20"]                      # 发往 h20
+        fm.actions.append(of.ofp_action_output(port=2))   # 从端口 2 发出
+        self.connection.send(fm)
+
+        fm = of.ofp_flow_mod()
+        fm.priority = 2
+        fm.match.dl_type = 0x0800
+        fm.match.nw_dst = IPS["h30"]                      # 发往 h30
+        fm.actions.append(of.ofp_action_output(port=3))   # 从端口 3 发出
+        self.connection.send(fm)
+
+        fm = of.ofp_flow_mod()
+        fm.priority = 2
+        fm.match.dl_type = 0x0800
+        fm.match.nw_dst = IPS["serv1"]                    # 发往 serv1
+        fm.actions.append(of.ofp_action_output(port=4))   # 从端口 4 发出
+        self.connection.send(fm)
+
+        fm = of.ofp_flow_mod()
+        fm.priority = 2
+        fm.match.dl_type = 0x0800
+        fm.match.nw_dst = IPS["hnotrust"]                 # 发往 hostnotrust
+        fm.actions.append(of.ofp_action_output(port=5))   # 从端口 5 发出
+        self.connection.send(fm)
+
+        # ARP 泛洪
+        fm = of.ofp_flow_mod()
+        fm.priority = 1
+        fm.match.dl_type = 0x0806
+        fm.actions.append(of.ofp_action_output(port=of.OFPP_FLOOD))
+        self.connection.send(fm)
 
     def dcs31_setup(self):
-        # put datacenter switch rules here
-        pass
+        self.flood()
 
     # used in part 4 to handle individual ARP packets
     # not needed for part 3 (USE RULES!)
